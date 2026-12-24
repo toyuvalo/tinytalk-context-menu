@@ -59,12 +59,12 @@ echo sh.Run """""!PYTHONW!"""" """"!SCRIPT!"""" """" ^& WScript.Arguments^(0^) ^
 set "CMD=wscript.exe \"!LAUNCH!\" \"%%1\""
 
 :: Register for audio perceived type
-reg add "HKCU\Software\Classes\SystemFileAssociations\audio\shell\Transcribe"          /ve /d "Transcribe to TXT" /f >nul
-reg add "HKCU\Software\Classes\SystemFileAssociations\audio\shell\Transcribe\command"  /ve /d "!CMD!" /f >nul
+reg add "HKCU\Software\Classes\SystemFileAssociations\audio\shell\Transcribe"          /ve /d "Transcribe to TXT" /f >nul || (echo  Failed to register audio menu. & pause & exit /b 1)
+reg add "HKCU\Software\Classes\SystemFileAssociations\audio\shell\Transcribe\command"  /ve /d "!CMD!" /f >nul || (echo  Failed to register audio command. & pause & exit /b 1)
 
 :: Register for video perceived type
-reg add "HKCU\Software\Classes\SystemFileAssociations\video\shell\Transcribe"          /ve /d "Transcribe to TXT" /f >nul
-reg add "HKCU\Software\Classes\SystemFileAssociations\video\shell\Transcribe\command"  /ve /d "!CMD!" /f >nul
+reg add "HKCU\Software\Classes\SystemFileAssociations\video\shell\Transcribe"          /ve /d "Transcribe to TXT" /f >nul || (echo  Failed to register video menu. & pause & exit /b 1)
+reg add "HKCU\Software\Classes\SystemFileAssociations\video\shell\Transcribe\command"  /ve /d "!CMD!" /f >nul || (echo  Failed to register video command. & pause & exit /b 1)
 
 echo  Context menu registered
 

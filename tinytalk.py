@@ -13,6 +13,7 @@ import tkinter as tk
 from tkinter import font as tkfont, ttk
 
 # ── Config ────────────────────────────────────────────────────────────────────
+VERSION      = "1.3.3"
 MODEL_SIZE   = "base"      # tiny | base | small | medium | large-v3
 COMPUTE_TYPE = "default"   # default lets CTranslate2 pick; int8 hangs on some CPUs
 MODEL_REPO   = f"Systran/faster-whisper-{MODEL_SIZE}"
@@ -64,7 +65,7 @@ class App(tk.Tk):
         self._transcribing   = False               # locks toggles once processing starts
         self._file_dur       = None                # populated sync from ffmpeg
 
-        self.title("TinyTalk")
+        self.title(f"TinyTalk v{VERSION}")
         self.configure(bg=C_BG)
         self.resizable(False, False)
 

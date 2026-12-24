@@ -10,7 +10,32 @@ import shutil
 import sys
 import os
 
-VERSION = "1.3.2"
+VERSION = "1.3.3"
+
+_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+PIP_SHOW_TIMEOUT = 30
+PIP_INSTALL_TIMEOUT = 600
+MODEL_DOWNLOAD_TIMEOUT = 600
+REG_TIMEOUT = 30
+
+
+def _run_reg(args, timeout=REG_TIMEOUT):
+    """Run a reg.exe command and raise RuntimeError on non-zero exit."""
+    result = subprocess.run(
+        args,
+        capture_output=True,
+        text=True,
+        creationflags=_NO_WINDOW,
+        timeout=timeout,
+    )
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout or "").strip()
+        cmd_label = " ".join(args[:3])
+        msg = f"{cmd_label} failed (exit {result.returncode})"
+        if detail:
+            msg += f": {detail}"
+        raise RuntimeError(msg)
+    return result
 
 # ── Install location ──────────────────────────────────────────────────────────
 INSTALL_DIR = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "TinyTalk")
@@ -218,7 +243,8 @@ class Installer(tk.Tk):
             r = subprocess.run(
                 [python, "-m", "pip", "show", pkg],
                 capture_output=True,
-                creationflags=subprocess.CREATE_NO_WINDOW,
+                creationflags=_NO_WINDOW,
+                timeout=PIP_SHOW_TIMEOUT,
             )
             return r.returncode == 0
 
@@ -229,7 +255,8 @@ class Installer(tk.Tk):
             r = subprocess.run(
                 [python, "-m", "pip", "install", pkg, "--quiet"],
                 capture_output=True, text=True,
-                creationflags=subprocess.CREATE_NO_WINDOW,
+                creationflags=_NO_WINDOW,
+                timeout=PIP_INSTALL_TIMEOUT,
             )
             if r.returncode != 0:
                 return False, r.stderr.strip() or f"{pkg} install failed"
@@ -271,7 +298,7 @@ class Installer(tk.Tk):
                 ["winget", "install", "Gyan.FFmpeg", "-e", "--silent",
                  "--accept-package-agreements", "--accept-source-agreements"],
                 capture_output=True, text=True,
-                creationflags=subprocess.CREATE_NO_WINDOW,
+                creationflags=_NO_WINDOW,
                 timeout=120,
             )
             if r.returncode == 0 and shutil.which("ffmpeg"):
@@ -313,7 +340,8 @@ class Installer(tk.Tk):
                  f"WhisperModel('{MODEL_SIZE}', device='cpu', compute_type='default');"
                  "print('done')"],
                 capture_output=True, text=True,
-                creationflags=subprocess.CREATE_NO_WINDOW,
+                creationflags=_NO_WINDOW,
+                timeout=MODEL_DOWNLOAD_TIMEOUT,
             )
             if result.returncode != 0:
                 return False, result.stderr.strip() or "model download failed"
@@ -389,13 +417,10 @@ class Installer(tk.Tk):
             icon = getattr(self, "_dst_icon", "")
             for target in targets:
                 key = f"HKCU\\Software\\Classes\\{target}\\shell\\TinyTalk"
-                subprocess.run(["reg", "add", key, "/ve", "/d", label, "/f"],
-                               capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
+                _run_reg(["reg", "add", key, "/ve", "/d", label, "/f"])
                 if icon and os.path.exists(icon):
-                    subprocess.run(["reg", "add", key, "/v", "Icon", "/d", icon, "/f"],
-                                   capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
-                subprocess.run(["reg", "add", f"{key}\\command", "/ve", "/d", cmd, "/f"],
-                               capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
+                    _run_reg(["reg", "add", key, "/v", "Icon", "/d", icon, "/f"])
+                _run_reg(["reg", "add", f"{key}\\command", "/ve", "/d", cmd, "/f"])
             return True, f"registered for {len(VIDEO_EXTS)} video + {len(AUDIO_EXTS)} audio formats"
         except Exception as e:
             return False, str(e)
