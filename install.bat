@@ -41,7 +41,7 @@ echo  faster-whisper OK
 echo [3/3] Registering context menu...
 
 :: Get absolute path to this folder and the launcher
-set "SCRIPT=%~dp0transcribe.py"
+set "SCRIPT=%~dp0tinytalk.py"
 set "LAUNCH=%~dp0launch.vbs"
 
 :: Find pythonw
@@ -56,15 +56,13 @@ echo Set sh = CreateObject^("WScript.Shell"^)
 echo sh.Run """""!PYTHONW!"""" """"!SCRIPT!"""" """" ^& WScript.Arguments^(0^) ^& """"", 0, False
 ) > "!LAUNCH!"
 
-set "CMD=wscript.exe \"!LAUNCH!\" \"%%1\""
-
 :: Register for audio perceived type
 reg add "HKCU\Software\Classes\SystemFileAssociations\audio\shell\Transcribe"          /ve /d "Transcribe to TXT" /f >nul || (echo  Failed to register audio menu. & pause & exit /b 1)
-reg add "HKCU\Software\Classes\SystemFileAssociations\audio\shell\Transcribe\command"  /ve /d "!CMD!" /f >nul || (echo  Failed to register audio command. & pause & exit /b 1)
+reg add "HKCU\Software\Classes\SystemFileAssociations\audio\shell\Transcribe\command"  /ve /d "wscript.exe \"!LAUNCH!\" \"%%1\"" /f >nul || (echo  Failed to register audio command. & pause & exit /b 1)
 
 :: Register for video perceived type
 reg add "HKCU\Software\Classes\SystemFileAssociations\video\shell\Transcribe"          /ve /d "Transcribe to TXT" /f >nul || (echo  Failed to register video menu. & pause & exit /b 1)
-reg add "HKCU\Software\Classes\SystemFileAssociations\video\shell\Transcribe\command"  /ve /d "!CMD!" /f >nul || (echo  Failed to register video command. & pause & exit /b 1)
+reg add "HKCU\Software\Classes\SystemFileAssociations\video\shell\Transcribe\command"  /ve /d "wscript.exe \"!LAUNCH!\" \"%%1\"" /f >nul || (echo  Failed to register video command. & pause & exit /b 1)
 
 echo  Context menu registered
 

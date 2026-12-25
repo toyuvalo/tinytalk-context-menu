@@ -13,7 +13,7 @@ import tkinter as tk
 from tkinter import font as tkfont, ttk
 
 # ── Config ────────────────────────────────────────────────────────────────────
-VERSION      = "1.3.3"
+VERSION      = "1.3.4"
 MODEL_SIZE   = "base"      # tiny | base | small | medium | large-v3
 COMPUTE_TYPE = "default"   # default lets CTranslate2 pick; int8 hangs on some CPUs
 MODEL_REPO   = f"Systran/faster-whisper-{MODEL_SIZE}"

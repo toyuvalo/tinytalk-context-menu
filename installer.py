@@ -10,7 +10,7 @@ import shutil
 import sys
 import os
 
-VERSION = "1.3.3"
+VERSION = "1.3.4"
 
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 PIP_SHOW_TIMEOUT = 30
